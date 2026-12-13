@@ -1,3 +1,4 @@
+name: gym_microservices
 services:
   db:
     image: postgres:16
@@ -34,6 +35,7 @@ services:
     build: {context: ., dockerfile: services/users/Dockerfile}
     ports: ["8001:8000"]
     environment:
+      PORT: "8000"
       AMQP_URL: amqp://gym:gym_dev_only@rabbitmq:5672/
       DATABASE_URL: postgresql+psycopg://gym:gym_dev_only@db:5432/gym_users
     depends_on:
@@ -87,6 +89,7 @@ services:
     build: {context: ., dockerfile: services/tours/Dockerfile}
     ports: ["8006:8000"]
     environment:
+      PORT: "8000"
       AMQP_URL: amqp://gym:gym_dev_only@rabbitmq:5672/
       DATABASE_URL: postgresql+psycopg://gym:gym_dev_only@db:5432/gym_tours
     depends_on:

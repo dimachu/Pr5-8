@@ -5,7 +5,7 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy import String, Numeric
 from sqlalchemy.orm import Mapped, mapped_column
-from common.runtime import Base, make_sessions, uid
+from common.runtime import Base, make_sessions, uid, setup_logging, setup_metrics, setup_request_logging
 from common.events import publish_event
 
 class Payment(Base):
@@ -28,6 +28,8 @@ def create_app(database_url=None):
     async def lifespan(app):
         Base.metadata.create_all(engine, tables=[Payment.__table__]); yield; engine.dispose()
     app = FastAPI(title="Gym — PaymentService (simulation)", lifespan=lifespan)
+    setup_metrics(app)
+    setup_request_logging(app, setup_logging("payments"))
 
     @app.post("/payments", status_code=201)
     def create(data: Create):

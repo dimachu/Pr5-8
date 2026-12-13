@@ -1,0 +1,17 @@
+groups:
+  - name: gym-alerts
+    rules:
+      - alert: ServiceDown
+        expr: up{job="gym-services"} == 0
+        for: 30s
+        labels: { severity: critical }
+        annotations:
+          summary: "Сервис {{ $labels.service }} недоступен"
+      - alert: High5xxRate
+        expr: |
+          sum by (service) (rate(http_requests_total{status="5xx"}[1m]))
+            / sum by (service) (rate(http_requests_total[1m])) > 0.05
+        for: 1m
+        labels: { severity: warning }
+        annotations:
+          summary: "У {{ $labels.service }} более 5% ответов с ошибкой 5xx"

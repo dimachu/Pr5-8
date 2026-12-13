@@ -5,7 +5,7 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy import String, select
 from sqlalchemy.orm import Mapped, mapped_column
-from common.runtime import Base, make_sessions, uid, remote_get, ensure_remote_ok
+from common.runtime import Base, make_sessions, uid, remote_get, ensure_remote_ok, setup_logging, setup_metrics, setup_request_logging
 
 class Review(Base):
     __tablename__ = "reviews"
@@ -36,6 +36,8 @@ def create_app(database_url=None, training_service_url=None):
     async def lifespan(app):
         Base.metadata.create_all(engine, tables=[Review.__table__, CompletedTraining.__table__]); yield; engine.dispose()
     app = FastAPI(title="Gym — ReviewService", lifespan=lifespan)
+    setup_metrics(app)
+    setup_request_logging(app, setup_logging("reviews"))
 
     @app.post("/reviews", status_code=201)
     def create(data: Create):

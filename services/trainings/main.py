@@ -7,7 +7,7 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy import String, Integer, DateTime, ForeignKey, select
 from sqlalchemy.orm import Mapped, mapped_column
-from common.runtime import Base, make_sessions, uid, remote_get, ensure_remote_ok
+from common.runtime import Base, make_sessions, uid, remote_get, ensure_remote_ok, setup_logging, setup_metrics, setup_request_logging
 from common.events import publish_event
 
 class Training(Base):
@@ -45,6 +45,8 @@ def create_app(database_url=None, user_service_url=None):
     async def lifespan(app):
         Base.metadata.create_all(engine, tables=[Training.__table__, Booking.__table__]); yield; engine.dispose()
     app = FastAPI(title="Gym — TrainingService", lifespan=lifespan)
+    setup_metrics(app)
+    setup_request_logging(app, setup_logging("trainings"))
     def clear_cache():
         if os.getenv("REDIS_URL"):
             try:

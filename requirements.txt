@@ -7,3 +7,4 @@ httpx>=0.27,<1
 redis>=5,<8
 pika>=1.3,<2
 pytest>=8,<10
+prometheus-fastapi-instrumentator>=7.0

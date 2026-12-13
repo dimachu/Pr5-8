@@ -11,7 +11,7 @@ from time import sleep
 
 from sqlalchemy import select
 from common.events import DOMAIN_EXCHANGE, declare_topology
-from common.runtime import make_sessions
+from common.runtime import make_sessions, setup_logging
 
 WORKERS = {
     "subscriptions": ("payment.confirmed", "gym.subscriptions.payment-confirmed"),
@@ -85,6 +85,8 @@ def run_worker(worker):
     from services.subscriptions.main import Subscription
     from services.payments.main import Payment
     from services.reviews.main import CompletedTraining
+    # Импорты выше настраивают логи своих сервисов; задаём имя обработчика после них.
+    setup_logging(f"{worker}_events")
     # Ensure consumer-owned tables are initialized even if API starts later.
     tables = {"subscriptions": [Subscription.__table__], "payments": [Payment.__table__],
               "reviews": [CompletedTraining.__table__], "tours": []}[worker]

@@ -6,7 +6,7 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from sqlalchemy import String, DateTime, select
 from sqlalchemy.orm import Mapped, mapped_column
-from common.runtime import Base, make_sessions, uid, remote_get, ensure_remote_ok
+from common.runtime import Base, make_sessions, uid, remote_get, ensure_remote_ok, setup_logging, setup_metrics, setup_request_logging
 from common.events import publish_event
 
 class Subscription(Base):
@@ -39,6 +39,8 @@ def create_app(database_url=None, payment_service_url=None):
     async def lifespan(app):
         Base.metadata.create_all(engine, tables=[Subscription.__table__]); yield; engine.dispose()
     app = FastAPI(title="Gym — SubscriptionService", lifespan=lifespan)
+    setup_metrics(app)
+    setup_request_logging(app, setup_logging("subscriptions"))
 
     @app.post("/subscriptions", status_code=201)
     def create(data: Create):

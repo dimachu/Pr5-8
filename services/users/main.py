@@ -8,7 +8,7 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy import String, select
 from sqlalchemy.orm import Mapped, mapped_column
-from common.runtime import Base, make_sessions, uid
+from common.runtime import Base, make_sessions, uid, setup_logging, setup_metrics, setup_request_logging
 
 class User(Base):
     __tablename__ = "users"
@@ -50,6 +50,8 @@ def create_app(database_url=None):
         yield
         engine.dispose()
     app = FastAPI(title="Gym — UserService", lifespan=lifespan)
+    setup_metrics(app)
+    setup_request_logging(app, setup_logging("users"))
 
     @app.post("/users", status_code=201)
     def register(data: Register):
